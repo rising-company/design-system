@@ -680,6 +680,10 @@ html:has(.dialog:modal) { overflow: hidden; }
 .dialog .field { margin-top: 16px; }
 .dialog-close { position: absolute; top: 6px; right: 6px; border-color: transparent; }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+/* The grabber: phones only, shown once a script makes the sheet draggable and sets
+   data-drag on the dialog (see "Gestures").
+   The bar is 36 x 4; the padding makes the touch target 44px tall. */
+.sheet-handle { display: none; }
 @media (max-width: 640px) {
   /* The sheet: full width from the bottom, top corners rounded, actions stacked
      with the primary on top, clear of the home indicator. Slides on Slow. */
@@ -693,6 +697,11 @@ html:has(.dialog:modal) { overflow: hidden; }
   @starting-style { .dialog[open] { transform: translateY(100%); } }
   .dialog-actions { flex-direction: column-reverse; }
   .dialog-actions .btn { width: 100%; }
+  .dialog[data-drag] .sheet-handle {
+    display: block; height: 44px; margin: -24px -16px 0; cursor: grab;
+    touch-action: none; -webkit-user-select: none; user-select: none;
+    background: linear-gradient(var(--border-hover), var(--border-hover)) center 10px / 36px 4px no-repeat;
+  }
 }
 
 /* ══════════════ GRID ══════════════ */

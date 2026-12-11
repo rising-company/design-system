@@ -239,6 +239,8 @@ animate(".card", { opacity: [0, 1], y: [8, 0] }, { type: "spring", visualDuratio
 }
 ```
 
+**Gestures (drag, swipe, flick)** — only where a finger naturally reaches: the phone sheet (drag down, from its `.sheet-handle`) and toasts (swipe sideways). A button or key always does the same thing. The element follows the finger 1:1 from where it was grabbed, commits to an axis after 10px, and on release decides from the *projected* point, `offset + (v/1000)·0.998/0.002`, past half its size to close. The release is the Base spring started at the finger's `velocity`, still `bounce: 0`. Dragging the wrong way resists (`dragElastic` 0.1). It can be grabbed again mid-flight. Under reduced motion it still tracks the finger, then closes with a fade. The `.sheet-handle` shows only once the script sets `data-drag` on the dialog, and it is `aria-hidden`. A toast swipes on CSS scroll snap (`x mandatory`, `overscroll-behavior-x: none`), not on a dragged transform. Recipe: `llms.txt` → "Gestures".
+
 ## Interaction States
 
 **Focus ring (required)** — keyboard only, via `:focus-visible` (never plain `:focus`):
