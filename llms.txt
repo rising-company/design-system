@@ -583,6 +583,119 @@ fully visible.
 }
 ```
 
+### Gestures — drag, swipe, flick
+
+Some things a person moves with their finger: a sheet dragged down to close, a toast swiped
+away. These motions are driven by the person, not played back. **Nothing is a gesture by
+default.** Add one only where a finger naturally reaches for it: the bottom sheet on phones,
+a toast. Every gesture has a button or key that does the same thing (`.dialog-close`,
+Escape, the toast's dismiss), so nobody *has* to drag (WCAG 2.5.1, 2.5.7).
+
+1. **Follow the finger 1:1, from where it grabbed.** Keep the offset between the pointer and
+   the element's edge. Never snap the element's centre to the finger. Feedback runs the whole
+   way through the drag, not only at the end. Use `setPointerCapture` so the drag survives the
+   pointer leaving the element.
+2. **Commit to an axis after 10px.** Below that, a touch is still a tap or a scroll. Lock to
+   the gesture's axis (`drag="y"` for a sheet, `drag="x"` for a toast). A drag handle takes
+   `touch-action: none` and `user-select: none` (with `-webkit-user-select`, for Safari). Put
+   them on the handle only, so text elsewhere can still be selected and the content still
+   scrolls. Start only on the primary button (`event.button === 0`).
+3. **Decide from where the flick is going, not where it stopped.** On release, project the
+   resting point from the release velocity. This is the scroll-deceleration curve, with
+   `d = 0.998`, and comes to about half the velocity, in px:
+
+   ```js
+   const project = (v /* px/s */, d = 0.998) => (v / 1000) * d / (1 - d);
+   const dismiss = offset + project(velocity) > size / 2;   // size: the sheet's height, the toast's width
+   ```
+
+   A slow drag past the halfway point closes. A quick flick from near the top also closes. A
+   drag that is let go while moving back snaps back.
+4. **Hand the velocity to the spring.** The release animation is the **Base** spring, started at
+   the finger's speed (`velocity` in px/s), so there is no seam between dragging and
+   animating. Still `bounce: 0`: carrying the speed is enough, and it does not overshoot.
+   Closing goes all the way off-screen along the same path (a sheet down, a toast out to the
+   side it was swiped), then the element unmounts. Snapping back goes to 0.
+5. **Resist at the edges, don't stop dead.** Dragging the wrong way (a sheet up past fully open)
+   moves at a tenth of the finger's distance (`dragElastic` 0.1). A hard stop feels frozen.
+   The resistance says "nothing more here".
+6. **Interrupt anywhere.** A sheet that is closing or snapping back can be grabbed again
+   mid-flight and follows the finger from where it is on screen. Nothing waits for an
+   animation to finish.
+7. **Reduced motion.** The element still follows the finger while dragged, because the
+   person is moving it. On release, closing becomes an opacity fade at Quick, and snapping
+   back is instant.
+8. **The grabber appears only when the gesture works.** The sheet works with no script, so its
+   `.sheet-handle` stays hidden until the script that drags it sets `data-drag` on the
+   dialog. A visible grip that does nothing is broken. The handle is `aria-hidden`: the close
+   button and Escape are the accessible way to close it, and a second "Close" adds noise.
+
+React (Motion's drag, with the momentum turned off so the projection decides):
+
+```jsx
+import { animate, motion, useDragControls, useMotionValue, useReducedMotion } from "motion/react";
+import { base } from "@rising/ui/motion";
+
+const project = (v, d = 0.998) => (v / 1000) * d / (1 - d);
+
+function SheetBody({ onClose, children }) {
+  const y = useMotionValue(0);
+  const controls = useDragControls();
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      style={{ y }}
+      drag="y" dragListener={false} dragControls={controls} dragMomentum={false}
+      dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0.1, bottom: 1 }}
+      onDragEnd={(e, { offset, velocity }) => {
+        const height = e.currentTarget?.offsetHeight ?? window.innerHeight; // the sheet's own height
+        if (offset.y + project(velocity.y) > height / 2) {
+          if (reduce) return onClose();                                    // fade only, at Quick
+          animate(y, height, { ...base, velocity: velocity.y }).then(onClose);
+        } else {
+          animate(y, 0, reduce ? { duration: 0 } : { ...base, velocity: velocity.y });
+        }
+      }}
+    >
+      {/* The handle starts the drag, so the content scrolls normally. The dialog carries
+          data-drag once this has mounted, which is what shows the handle. */}
+      <div className="sheet-handle" aria-hidden="true"
+        onPointerDown={(e) => { if (e.button === 0) controls.start(e); }} />
+      {children}
+    </motion.div>
+  );
+}
+```
+
+A sheet whose content scrolls starts the drag only from its handle and header. Dragging the
+content would fight the scroll. Without React, use Pointer Events with `setPointerCapture`,
+and end the drag on `lostpointercapture` as well as `pointerup`. Write the transform on each
+`pointermove`, because that is following the finger, not animating. Keep the last few
+positions and timestamps to get the release velocity. Then release with
+`animate(el, { y }, { ...base, velocity })` from `motion`.
+
+**A toast swipes on scroll snap, not on a dragged transform.** Its movement is sideways and
+nothing scrolls inside it, so the browser's own scrolling can do rules 1 to 6: it tracks the
+finger, carries momentum, snaps, and rubber-bands as on every other scroller on that
+phone, with no script for the motion. Wrap the toast in a track of three full-width columns:
+two empty spacers with the toast between them. The script scrolls the track to the middle
+column when it inserts the toast. Swiping it onto a spacer dismisses it:
+
+```css
+.toast-track {
+  display: grid; grid-template-columns: 100% 100% 100%;
+  overflow: scroll clip; scrollbar-width: none;
+  scroll-snap-type: x mandatory;    /* mandatory: it never rests half-swiped */
+  overscroll-behavior-x: none;      /* an over-swipe doesn't become the browser's Back */
+}
+.toast-track::before, .toast-track::after { content: ""; scroll-snap-align: start; }
+.toast-track > .toast { scroll-snap-align: start; }
+```
+
+Watch the toast with an `IntersectionObserver` rooted at its track. When less than 20% of it
+is still visible, dismiss it straight away (fade at Quick, then remove), without waiting for
+the snap to settle. Pause the 5s timer while the track is being scrolled.
+
 ## Interaction States
 
 ### Focus Ring (required)
@@ -1182,7 +1295,8 @@ anything they must read or act on — that belongs in the page, or in a dialog.
 - **Accessibility:** success and info are `role="status"` (polite); errors are `role="alert"`.
   Focus never moves to a toast.
 - **Motion:** enters rising 8px with opacity on the Base tier (CSS `@starting-style`, or Motion's
-  Base spring); leaves faster, fading only (0.18s). Reduced motion: it appears and goes, no move.
+  Base spring); leaves faster, fading only (0.18s). Reduced motion: it appears and goes, no move. A toast may also be
+  swiped sideways to dismiss it, following "Gestures" under Motion. The timer pauses while it's held.
 
 ```html
 <!-- Once per page, last in <body> -->
@@ -1296,6 +1410,8 @@ person pressed something.
   stacked full-width with the primary on top, padded clear of the home indicator.
 - **Motion:** rises 8px with opacity on the Base tier (the sheet slides up on Slow, 0.5s); leaves
   at Quick; the scrim fades at Quick. Reduced motion: opacity only.
+- **Drag to close (optional, phones):** a sheet may start with a `.sheet-handle` and be dragged
+  down to close it. If it is, it follows "Gestures" under Motion. The close button and Escape still work.
 - **Busy and errors:** the primary takes `aria-busy="true"` while it works; an error appears
   inside the dialog as `.field-error`, never as a toast behind it. Success closes the dialog and
   confirms with a toast.
@@ -1342,6 +1458,10 @@ html:has(.dialog:modal) { overflow: hidden; }
 .dialog .field { margin-top: 16px; }
 .dialog-close { position: absolute; top: 6px; right: 6px; border-color: transparent; }
 .dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+/* The grabber: phones only, shown once a script makes the sheet draggable and sets
+   data-drag on the dialog (see "Gestures").
+   The bar is 36 x 4; the padding makes the touch target 44px tall. */
+.sheet-handle { display: none; }
 @media (max-width: 640px) {
   /* The sheet: full width from the bottom, top corners rounded, actions stacked
      with the primary on top, clear of the home indicator. Slides on Slow. */
@@ -1355,6 +1475,11 @@ html:has(.dialog:modal) { overflow: hidden; }
   @starting-style { .dialog[open] { transform: translateY(100%); } }
   .dialog-actions { flex-direction: column-reverse; }
   .dialog-actions .btn { width: 100%; }
+  .dialog[data-drag] .sheet-handle {
+    display: block; height: 44px; margin: -24px -16px 0; cursor: grab;
+    touch-action: none; -webkit-user-select: none; user-select: none;
+    background: linear-gradient(var(--border-hover), var(--border-hover)) center 10px / 36px 4px no-repeat;
+  }
 }
 /* Reduced motion: opacity only. */
 @media (prefers-reduced-motion: reduce) { .dialog { transform: none; } }
