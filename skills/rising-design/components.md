@@ -1314,6 +1314,12 @@ A user-facing product needs a landing page before it needs a login box.
 
 Worked example: `patterns/landing.html` in the design-system repo.
 
+## Showcase Page
+
+For pages whose content *is* the work: a portfolio, a blog, a launch. Never an app screen. The `show-` classes are in `rising.css`; when to use each, and the rules, are under "Showcase Page" in `llms.txt`.
+
+Worked example: `patterns/showcase.html` in the design-system repo.
+
 ---
 
 ## Auth Screen
