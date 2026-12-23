@@ -189,7 +189,7 @@ button/badge background with `--accent-on` text, never as text or a 1px border o
 | Effect | Mission | Daylight |
 |---|---|---|
 | Scanlines | required | off |
-| Corner brackets | required on full-bleed HUD views | off |
+| Corner brackets | required on full-bleed HUD views | off (a Showcase Page may frame one element, below) |
 | Atmosphere grid | on — mint glow over a 48px grid | on, but near-invisible (`--chrome-grid-line` @ 3.5%) |
 | Elevation | background shift only (`--card-shadow: none`) | background shift + one hairline (`--card-shadow`) |
 
@@ -307,7 +307,7 @@ Error banner: `#ff4a2414` / `#ff4a2450` / `#ff4a24` in Mission; `#c02a1012` / `#
 
 ## Text Styles
 
-**Seven sizes.** Each step is clearly bigger than the one below it — the eye can't tell
+**Seven sizes.** (A Showcase Page adds three larger ones; nothing else does.) Each step is clearly bigger than the one below it — the eye can't tell
 15, 16, 17 and 18 apart, so steps that close read as mistakes rather than levels. Nothing
 renders between them.
 
@@ -784,6 +784,7 @@ body::before {
 ```
 
 ### Corner Brackets (Mission only)
+For the viewport. To frame one element on a showcase page, in either theme, use `.show-frame`.
 32x32px L-shaped borders at viewport corners. Border color `var(--accent-bracket)`,
 positioned 16px from edges, `display: var(--chrome-bracket-display)`.
 
@@ -1637,6 +1638,50 @@ one `max-width: 1080px; margin: 0 auto; padding-inline: 48px` container.
 }
 ```
 
+### Showcase Page (both themes)
+
+A page that presents work to a stranger: a portfolio, a blog's front page, a launch. It
+trades density for scale. Reference: `patterns/showcase.html`; in use on
+<https://www.bencao.it>. **Not for app views, forms or docs** — those keep the seven sizes.
+
+Every class starts with `show-` and is opt-in. Buttons, links, cards, eyebrows and stat
+labels are the ordinary ones.
+
+| Class | What it does |
+|---|---|
+| `.show-shell` | Container: 1240px of content, 48px gutters (24px on phones) |
+| `.show-band` | Full-bleed section that paints its own ground; hairline between two bands |
+| `.show-grid` | The 48px grid as a ground. On openings and closings, not behind paragraphs |
+| `.show-title` | Rajdhani 700, uppercase, `--type-show-title` (64–192px). One per page |
+| `.show-heading` | Rajdhani 700, uppercase, `--type-show-heading` (40–80px). One per band |
+| `.show-head` | Eyebrow + heading on the left, one link on the right |
+| `.show-frame` | Two 32px corner brackets in `--accent-ink` around one element |
+| `.show-metrics` | A `<dl>` of up to four results in one ruled panel (`dt.stat-label`, `dd`) |
+| `.show-story` + `.show-story-id` | Who and when stay in view while the story scrolls |
+| `.show-tiles` + `.show-tile` | Cards whose picture runs to the edges; `.show-lead` takes the row |
+| `.show-rise` | Fades up 24px as it scrolls in |
+
+Rules:
+
+- **Left-aligned.** Headings, copy and buttons share the left edge; pictures take the right.
+  Centring everything is what makes a large page look like somebody else's.
+- **Colour comes from the work.** Screenshots, art and covers carry it. The interface adds
+  mint and the gradient, nothing new.
+- **Mission bands inside Daylight** are for work that is itself dark, or for one opening:
+  `<section class="show-band" data-theme="mission">`. Tokens resolve per element.
+- **Titles are names or plain claims, with no full stop**: "Systems that hold", "Latest
+  writing". One idea each; the lede does the explaining.
+- **Uppercase is for short titles.** A headline somebody else wrote (a post's title) stays in
+  sentence case: `.show-tile-title`.
+- **Frame one thing per page**: the opening or the portrait. Brackets on every card are noise.
+- **A tile with no picture goes Mission** (`data-theme="mission"` plus `.show-grid`), so a
+  gap in the art reads as a choice.
+- **Motion:** `.show-rise` uses native CSS scroll-driven animation, the one exception to
+  "Motion is the only engine". It has no script and no timing to choreograph. Unsupported
+  browsers and reduced motion get the finished page. Use it on headings and tiles, never on
+  text somebody is reading.
+- Check it at 200% text on a 390px phone: the `vw` caps in the size tokens keep long words in.
+
 ### Auth Screen
 
 **A bare centered form on an empty field is not an auth screen** — it gives a first-time
@@ -2279,4 +2324,5 @@ decorating data, and the mark has stopped meaning anything.
   Daylight adds one hairline shadow, never more.
 - Motion is designed, not added — see "Motion". Subtle interaction: 0.2s transitions,
   border shifts, gradient reveals, springs with `bounce: 0`. Nothing bounces.
-- Scanlines and brackets are Mission-only. Do not port them to Daylight.
+- Scanlines and viewport brackets are Mission-only. Do not port them to Daylight. The one
+  exception is `.show-frame`, around a single element on a Showcase Page.

@@ -14,7 +14,7 @@ Live: <https://design-system.rising.company>
 - `index.html` — single-page visual reference with a live theme toggle. Renders every token (colors, type, controls, components, patterns) styled in the system itself.
 - `rising.css` — drop-in token + component layer. Link it and set `data-theme`; that's the whole setup.
 - `llms.txt` — the canonical spec, written for AI agents and humans. When in doubt, this file is the source of truth.
-- `patterns/` — worked page patterns: `landing.html`, `auth-split.html` (Daylight), `auth-centered.html`, `app-shell.html` (Mission), `og-card.html` (the link preview card every product ships).
+- `patterns/` — worked page patterns: `landing.html`, `showcase.html` (oversized type and art, for portfolios and blogs), `auth-split.html` (Daylight), `auth-centered.html`, `app-shell.html` (Mission), `og-card.html` (the link preview card every product ships).
 - `tools/og.html` → `og.png` — this site's own link preview card, built from that pattern.
 - `skills/rising-design/` — Claude skill that loads the spec into agent context.
 - `react/` — `@rising/ui`, the React components that carry behaviour (user menu, motion scale), built on [Base UI](https://base-ui.com) and Motion. Releases are packed into `ui/rising-ui-<version>.tgz` and served from the site; see "React components" in `llms.txt` and ADR-0016 in the agent handbook.

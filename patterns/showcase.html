@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="daylight">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Field Notes — Showcase Page Pattern</title>
+<link rel="icon" type="image/svg+xml" href="../branding/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Share+Tech+Mono&family=Rajdhani:wght@500;700&display=swap">
+<link rel="stylesheet" href="../rising.css">
+<style>
+  /* Page-specific only: placeholder art where a product puts its own pictures. */
+  .opening { min-height: 78vh; display: grid; align-items: end; }
+  .opening .lede { max-width: 32em; margin: 28px 0; }
+  .art-a { background: linear-gradient(150deg, #0a1410, #0b7a4e 55%, #3af0a0); }
+  .art-b { background: linear-gradient(150deg, #0a0c10, #1f5fbf 60%, #3af0a0); }
+  .art-c { background: linear-gradient(20deg, #e8f5ee, #9dc4b0 60%, #2a7adf); }
+  .story-copy .lede { margin-top: 20px; max-width: 40em; }
+  .show-story-id .card-title { margin: 12px 0 6px; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="show-shell nav-inner">
+    <div class="nav-brand">
+      <a class="wordmark" href="#top">Field Notes</a>
+      <a class="app-byline" href="https://rising.company">by <span>rising.company</span></a>
+    </div>
+    <nav class="nav-links"><a href="#work">Work</a><a href="#story">Story</a></nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="show-band show-grid opening" data-theme="mission">
+    <div class="show-shell">
+      <p class="eyebrow">// Studio portfolio</p>
+      <h1 class="show-title" style="margin-top: 18px;">Built to hold</h1>
+      <p class="lede">One sentence that says what the work is for.</p>
+      <a class="btn btn-primary btn-lg" href="#work">See the work</a>
+    </div>
+  </section>
+
+  <section class="show-band" aria-label="Results">
+    <div class="show-shell">
+      <dl class="show-metrics">
+        <div><dt class="stat-label">Faster responses</dt><dd>70%</dd></div>
+        <div><dt class="stat-label">Less time per order</dt><dd>90%</dd></div>
+        <div><dt class="stat-label">Products running</dt><dd>12</dd></div>
+        <div><dt class="stat-label">Shared handbook</dt><dd>1</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="show-band" id="work">
+    <div class="show-shell">
+      <div class="show-head">
+        <div><p class="eyebrow">// Projects</p><h2 class="show-heading show-rise">Built and running</h2></div>
+        <a href="#story">All projects</a>
+      </div>
+      <ul class="show-tiles">
+        <li class="show-lead"><article class="card show-tile" data-theme="mission">
+          <div class="show-tile-media art-a"></div>
+          <div class="show-tile-copy"><h3 class="show-tile-title">The lead project</h3><p class="body">Dark work sits on Mission.</p><a class="btn btn-primary" href="#work">Open it</a></div>
+        </article></li>
+        <li class="show-rise"><article class="card show-tile">
+          <div class="show-tile-media art-b"></div>
+          <div class="show-tile-copy"><h3 class="show-tile-title">A second project</h3><p class="body">The picture runs to the edges.</p></div>
+        </article></li>
+        <li class="show-rise"><article class="card show-tile">
+          <div class="show-tile-media art-c"></div>
+          <div class="show-tile-copy"><h3 class="show-tile-title">A third project</h3><p class="body">Colour comes from the work.</p></div>
+        </article></li>
+        <li class="show-rise"><article class="card show-tile show-grid" data-theme="mission">
+          <div class="show-tile-copy"><h3 class="show-tile-title">One with no picture</h3><p class="body">It goes Mission, so the gap reads as a choice.</p></div>
+        </article></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="show-band" id="story">
+    <div class="show-shell show-story">
+      <div class="show-story-id">
+        <p class="eyebrow">// 2024 – 2026</p>
+        <h2 class="card-title">Company name</h2>
+        <p class="stat-label">Role, place</p>
+      </div>
+      <div class="story-copy">
+        <p class="show-heading show-rise">One claim about the work</p>
+        <p class="lede">Who and when stay on the left while this column scrolls.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="show-shell"><a class="rising-backlink" href="https://rising.company">rising.company</a></div>
+</footer>
+</body>
+</html>
